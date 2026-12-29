@@ -8,10 +8,10 @@ NOVA VISION is a desktop prototype for studying historical and simulated candles
 
 ## V1.0 features
 
-- Dark PySide6 desktop interface.
+- Restrained PySide6 desktop interface with a chart preview that scales when the window is resized.
 - Import PNG, JPG, JPEG, BMP and WEBP chart images.
 - Record trend, Blow Zone shape, support/resistance reaction, candle context and volume context.
-- Compare selected observations with the documented Blow Zone method.
+- Review manually selected observations against the documented Blow Zone method.
 - Flag conflicting observations and unclear cases.
 - Optional OpenAI-compatible vision endpoint for describing an uploaded historical/demo chart.
 - Local rule-based analysis works without an API key.
@@ -77,7 +77,7 @@ The current educational rule mapping records:
 - Resistance with an observed downward bounce: bearish context.
 - Mixed observations: conflicting evidence; review rather than force a classification.
 
-These are user-entered observations, not reliable automatic detections or forecasts.
+These are user-entered observations. The app does not automatically detect Blow Zones, support/resistance, trends or candlestick patterns. The selected options are not verified measurements or forecasts.
 
 ## Security and privacy
 
