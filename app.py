@@ -1,4 +1,5 @@
 """NOVA VISION 1.0 — educational chart-study desktop app."""
+# Build marker: initial Windows packaging pipeline.
 
 import os
 import sys
