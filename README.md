@@ -1,33 +1,37 @@
 # NOVA VISION
 
-**Private desktop edition — educational chart study**
+**Private Windows desktop edition — educational chart study**
 
-NOVA VISION is a desktop application intended to run on your own computer. It reviews manually recorded observations from historical or simulated chart images and can optionally ask a vision model to describe the image.
+NOVA VISION is a desktop application for reviewing manually recorded observations from historical or simulated chart images. It includes an optional AI image-description request to an OpenAI-compatible vision provider.
 
 It does not connect to brokerage accounts, monitor broker windows, execute trades, issue live trading instructions or estimate profit probabilities.
 
-## Run on Windows
+## Download the Windows executable
 
-Install Python 3.10 or newer. Then:
+The repository builds a Windows executable automatically with GitHub Actions.
 
-1. Download this repository as a ZIP and extract it.
-2. Double-click `run_nova_vision.bat`.
-3. The launcher creates a local virtual environment, installs the desktop dependencies and starts the app.
+1. Open the repository's **Actions** tab.
+2. Select **Build NOVA VISION for Windows**.
+3. Open the latest successful run.
+4. Download the **NOVA-VISION-Windows** artifact.
+5. Extract the downloaded ZIP and run `NOVA VISION.exe`.
 
-You can also run it manually in PowerShell:
+The executable is unsigned, so Windows SmartScreen may show an unknown-publisher warning. Only run builds you have downloaded from this repository and inspected.
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements-desktop.txt
-python app.py
-```
+## Build it yourself
+
+On Windows with Python 3.10 or newer:
+
+1. Download and extract this repository.
+2. Double-click `build_windows.bat`.
+3. When the build finishes, find the executable at `dist\NOVA VISION.exe`.
+
+The build script installs the required packages, creates the custom icon, runs the unit tests and packages the app with PyInstaller.
 
 ## Add your own vision API
 
 The API fields are inside the application. Enter:
-- Your provider's HTTPS API base URL (for an OpenAI-compatible chat completions endpoint).
+- Your provider's HTTPS API base URL (OpenAI-compatible chat completions endpoint).
 - The exact vision model name supported by your provider.
 - Your API key.
 
@@ -37,14 +41,9 @@ Only use an endpoint you trust. This version expects an OpenAI-compatible `/chat
 
 ## Analysis method
 
-The manual review engine records:
-- Market trend.
-- Concave or convex Blow Zone shape.
-- Support/resistance level and observed reaction.
-- Candlestick context.
-- Volume context.
+The manual review engine records market trend, concave or convex Blow Zone shape, support/resistance level and reaction, candlestick context, and volume context.
 
-The classifications are descriptive examples, not forecasts. The app does not automatically detect chart structures; the user records the observations. AI image descriptions can be wrong and should be checked manually.
+The classifications are descriptive examples, not forecasts. The app does not automatically detect chart structures; the user records observations. AI image descriptions can be wrong and should be checked manually.
 
 ## Privacy
 
@@ -62,9 +61,11 @@ NOVA-BOT/
 ├── nova_vision/
 │   ├── analyzer.py
 │   └── vision_api.py
+├── tools/
+│   └── make_icon.py
 ├── tests/
 ├── requirements-desktop.txt
-└── run_nova_vision.bat
+└── build_windows.bat
 ```
 
 ## License
