@@ -22,6 +22,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # This repository uses 64-character SHA-256 commit IDs.
+          # Checkout by branch name so checkout does not try to fetch the
+          # SHA-256 object ID as though it were a Git ref.
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
