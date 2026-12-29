@@ -45,15 +45,15 @@ The endpoint must support an OpenAI-compatible `/chat/completions` route with im
 
 Use HTTPS in production. Provider pricing, terms, model support and age requirements vary. Never commit API keys or the `.env` file.
 
-## Deploy
+## Deploy to Render
 
-Use a Python web host that supports Flask and environment variables. Set the start command to:
+The repository includes a `render.yaml` Blueprint. Use the deployment link below to import this repository into Render:
 
-```bash
-gunicorn web_app:app
-```
+[Deploy NOVA VISION on Render](https://render.com/deploy?repo=https://github.com/Vornaxs/Nova-Bot)
 
-Set `NOVA_VISION_API_BASE_URL` in the host's environment settings. Do not use Flask's development server for public production hosting.
+Render will ask you to sign in, review the Blueprint and create the web service. Set `NOVA_VISION_API_BASE_URL` to a trusted HTTPS OpenAI-compatible provider endpoint when prompted. Do not paste an API key into the repository or commit it to GitHub.
+
+The public URL is assigned by Render after the deployment succeeds. The first deployment and any free-tier service availability are controlled by Render; this repository change does not itself publish the site.
 
 ## Project structure
 
