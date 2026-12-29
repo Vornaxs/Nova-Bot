@@ -1,7 +1,5 @@
 """NOVA VISION 1.0 — educational chart-study desktop app."""
-# Build marker: initial Windows packaging pipeline.
 
-import os
 import sys
 from pathlib import Path
 
@@ -11,7 +9,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QApplication, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QMainWindow, QMessageBox, QPushButton, QComboBox, QPlainTextEdit,
-    QScrollArea, QVBoxLayout, QWidget,
+    QVBoxLayout, QWidget,
 )
 
 from nova_vision.analyzer import StudyInputs, analyze
@@ -20,27 +18,63 @@ from nova_vision.vision_api import describe_chart
 load_dotenv()
 
 STYLES = """
-QWidget { background:#0b1020; color:#e6edf7; font-family:'Segoe UI'; font-size:13px; }
-QMainWindow { background:#0b1020; }
-QFrame#Panel { background:#121a2d; border:1px solid #24324b; border-radius:14px; }
-QLabel#Brand { color:#f3f7ff; font-size:25px; font-weight:700; letter-spacing:2px; }
-QLabel#Sub { color:#8ea4c4; font-size:12px; }
-QLabel#Section { color:#8bdcff; font-size:13px; font-weight:700; }
-QComboBox, QPlainTextEdit { background:#0b1324; border:1px solid #2a3b59; border-radius:8px; padding:8px; color:#e6edf7; }
-QComboBox QAbstractItemView { background:#121a2d; selection-background-color:#155e75; }
-QPushButton { background:#123b55; color:#eafaff; border:1px solid #1d7896; border-radius:9px; padding:10px 14px; font-weight:600; }
-QPushButton:hover { background:#15516f; }
-QPushButton#Secondary { background:#1a2540; border-color:#344767; }
-QLabel#Result { font-size:20px; font-weight:700; color:#8bdcff; }
-QLabel#Muted { color:#8294b0; }
+QWidget { background: #202326; color: #e8e8e5; font-family: "Segoe UI"; font-size: 13px; }
+QMainWindow { background: #202326; }
+QFrame#Panel { background: #292d30; border: 1px solid #3b4145; border-radius: 7px; }
+QLabel#Brand { color: #f1f0eb; font-size: 23px; font-weight: 650; }
+QLabel#Sub, QLabel#Muted { color: #a9adae; }
+QLabel#Section { color: #d7d8d4; font-size: 12px; font-weight: 650; }
+QComboBox, QPlainTextEdit { background: #1d2022; border: 1px solid #454b4f; border-radius: 4px; padding: 7px; color: #ededeb; }
+QComboBox:focus, QPlainTextEdit:focus { border-color: #9aab9f; }
+QComboBox QAbstractItemView { background: #292d30; selection-background-color: #48564e; }
+QPushButton { background: #52675a; color: #ffffff; border: 1px solid #718477; border-radius: 4px; padding: 9px 12px; }
+QPushButton:hover { background: #607766; }
+QPushButton#Secondary { background: #343a3d; border-color: #50585c; }
+QLabel#Result { font-size: 17px; font-weight: 650; color: #d9e2d9; }
+QLabel#Preview { background: #191c1e; border: 1px dashed #555d60; border-radius: 4px; color: #a9adae; padding: 8px; }
 """
+
+
+class ChartPreview(QLabel):
+    """Keep the source pixmap and scale it whenever the preview area changes."""
+
+    def __init__(self):
+        super().__init__("No chart loaded\n\nOpen a historical or simulated chart image to begin.")
+        self._source = QPixmap()
+        self.setObjectName("Preview")
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setMinimumSize(420, 300)
+        self.setScaledContents(False)
+        self.setWordWrap(True)
+
+    def set_image(self, pixmap: QPixmap):
+        self._source = pixmap
+        self._refresh()
+
+    def clear_image(self):
+        self._source = QPixmap()
+        self.setPixmap(QPixmap())
+        self.setText("No chart loaded\n\nOpen a historical or simulated chart image to begin.")
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._refresh()
+
+    def _refresh(self):
+        if not self._source.isNull():
+            self.setText("")
+            self.setPixmap(self._source.scaled(
+                self.contentsRect().size(),
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            ))
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("NOVA VISION | Chart Study")
-        self.resize(1180, 780)
+        self.setWindowTitle("NOVA VISION — Chart Study")
+        self.resize(1120, 760)
         self.image_path: str | None = None
         self._build_ui()
 
@@ -48,9 +82,9 @@ class MainWindow(QMainWindow):
         frame = QFrame()
         frame.setObjectName("Panel")
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(18, 16, 18, 16)
-        layout.setSpacing(10)
-        heading = QLabel(title.upper())
+        layout.setContentsMargins(16, 14, 16, 14)
+        layout.setSpacing(9)
+        heading = QLabel(title)
         heading.setObjectName("Section")
         layout.addWidget(heading)
         return frame, layout
@@ -63,50 +97,49 @@ class MainWindow(QMainWindow):
     def _build_ui(self):
         root = QWidget()
         outer = QVBoxLayout(root)
-        outer.setContentsMargins(24, 20, 24, 20)
-        outer.setSpacing(16)
+        outer.setContentsMargins(20, 18, 20, 18)
+        outer.setSpacing(12)
 
         header = QHBoxLayout()
         brand_box = QVBoxLayout()
         brand = QLabel("NOVA VISION")
         brand.setObjectName("Brand")
-        subtitle = QLabel("V1.0  /  EDUCATIONAL CHART STUDY WORKSPACE")
+        subtitle = QLabel("CHART STUDY  /  VERSION 1.0")
         subtitle.setObjectName("Sub")
         brand_box.addWidget(brand)
         brand_box.addWidget(subtitle)
         header.addLayout(brand_box)
         header.addStretch()
-        status = QLabel("LOCAL ANALYSIS  •  NO TRADE EXECUTION")
+        status = QLabel("Offline analysis available")
         status.setObjectName("Sub")
         header.addWidget(status)
         outer.addLayout(header)
 
-        notice = QLabel("Use historical, replayed or simulated chart images only. NOVA VISION describes patterns for study; it does not monitor broker accounts or issue live trading instructions.")
+        notice = QLabel(
+            "Study historical, replayed or simulated charts. This application does not connect to broker accounts, "
+            "monitor live broker windows, execute trades or produce live trading instructions."
+        )
         notice.setWordWrap(True)
-        notice.setStyleSheet("background:#17263b; border:1px solid #294766; border-radius:9px; padding:10px; color:#b9d8ee;")
+        notice.setStyleSheet("background:#303638; border:1px solid #485154; border-radius:4px; padding:9px; color:#d2d8d5;")
         outer.addWidget(notice)
 
         columns = QGridLayout()
-        columns.setHorizontalSpacing(14)
-        columns.setVerticalSpacing(14)
-        left, left_layout = self.panel("Chart image")
-        self.preview = QLabel("No chart loaded\n\nOpen a historical or simulated chart image to begin.")
-        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.preview.setMinimumSize(470, 330)
-        self.preview.setStyleSheet("background:#080d18; border:1px dashed #344767; border-radius:10px; color:#8294b0; padding:12px;")
-        self.preview.setScaledContents(False)
+        columns.setHorizontalSpacing(12)
+        columns.setVerticalSpacing(12)
+        left, left_layout = self.panel("Chart")
+        self.preview = ChartPreview()
         left_layout.addWidget(self.preview, 1)
         buttons = QHBoxLayout()
-        upload = QPushButton("Open chart image")
+        upload = QPushButton("Open image")
         upload.clicked.connect(self.open_image)
         buttons.addWidget(upload)
-        clear = QPushButton("Clear")
+        clear = QPushButton("Clear image")
         clear.setObjectName("Secondary")
         clear.clicked.connect(self.clear_image)
         buttons.addWidget(clear)
         left_layout.addLayout(buttons)
 
-        right, right_layout = self.panel("Strategy observations")
+        right, right_layout = self.panel("Record observations")
         self.trend = self.combo(["Unclear", "Uptrend", "Downtrend"])
         self.shape = self.combo(["Unclear", "Concave", "Convex"])
         self.level = self.combo(["None", "Support", "Resistance"])
@@ -123,11 +156,13 @@ class MainWindow(QMainWindow):
             label.setObjectName("Muted")
             right_layout.addWidget(label)
             right_layout.addWidget(control)
-        run = QPushButton("Analyse selected observations")
+
+        run = QPushButton("Review observations")
         run.clicked.connect(self.run_analysis)
         right_layout.addWidget(run)
-        api = QPushButton("Describe image with optional AI vision")
+        api = QPushButton("Describe chart with AI")
         api.setObjectName("Secondary")
+        api.setToolTip("Sends the selected image to the AI provider configured in your local .env file.")
         api.clicked.connect(self.run_vision)
         right_layout.addWidget(api)
         right_layout.addStretch()
@@ -138,25 +173,28 @@ class MainWindow(QMainWindow):
         columns.setColumnStretch(1, 2)
         outer.addLayout(columns, 3)
 
-        result_panel, result_layout = self.panel("Study report")
-        self.result_title = QLabel("READY FOR REVIEW")
+        result_panel, result_layout = self.panel("Study notes")
+        self.result_title = QLabel("No review yet")
         self.result_title.setObjectName("Result")
         result_layout.addWidget(self.result_title)
         self.report = QPlainTextEdit()
         self.report.setReadOnly(True)
-        self.report.setPlaceholderText("Your educational chart-study notes will appear here.")
-        self.report.setMinimumHeight(130)
+        self.report.setPlaceholderText("Load a chart and record the observations you want to review.")
+        self.report.setMinimumHeight(125)
         result_layout.addWidget(self.report)
         outer.addWidget(result_panel, 2)
 
-        footer = QLabel("NOVA VISION is an educational software prototype. Image interpretation can be wrong; no output is a forecast or guarantee.")
+        footer = QLabel("Observations are entered by you; the app does not automatically detect chart structures. AI image descriptions may be inaccurate.")
         footer.setObjectName("Sub")
         footer.setWordWrap(True)
         outer.addWidget(footer)
         self.setCentralWidget(root)
 
     def open_image(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Open historical/demo chart", "", "Images (*.png *.jpg *.jpeg *.bmp *.webp)")
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Open historical or simulated chart", "",
+            "Images (*.png *.jpg *.jpeg *.bmp *.webp)",
+        )
         if not path:
             return
         pixmap = QPixmap(path)
@@ -164,16 +202,17 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Image error", "That image could not be opened.")
             return
         self.image_path = path
-        self.preview.setPixmap(pixmap.scaled(self.preview.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
-        self.preview.setText("")
-        self.report.setPlainText(f"Loaded: {Path(path).name}\nUse the observation controls to record what you see.")
+        self.preview.set_image(pixmap)
+        self.report.setPlainText(
+            f"Loaded: {Path(path).name}\n\nRecord the visible observations, then review them."
+        )
+        self.result_title.setText("Ready for review")
 
     def clear_image(self):
         self.image_path = None
-        self.preview.setPixmap(QPixmap())
-        self.preview.setText("No chart loaded\n\nOpen a historical or simulated chart image to begin.")
+        self.preview.clear_image()
         self.report.clear()
-        self.result_title.setText("READY FOR REVIEW")
+        self.result_title.setText("No review yet")
 
     def run_analysis(self):
         inputs = StudyInputs(
@@ -186,9 +225,12 @@ class MainWindow(QMainWindow):
         )
         result = analyze(inputs)
         self.result_title.setText(result["label"])
-        lines = [result["explanation"], "", "OBSERVATIONS"]
-        lines.extend(f"• {item}" for item in result["notes"])
-        lines.extend(["", "This is a descriptive study label, not a trade recommendation or probability of profit."])
+        lines = [result["explanation"], "", "RECORDED OBSERVATIONS"]
+        lines.extend(f"- {item}" for item in result["notes"])
+        lines.extend([
+            "",
+            "This is a descriptive review of manually selected observations, not a forecast, trade instruction or probability of profit.",
+        ])
         self.report.setPlainText("\n".join(lines))
 
     def run_vision(self):
@@ -200,8 +242,11 @@ class MainWindow(QMainWindow):
         except Exception as exc:
             QMessageBox.warning(self, "Vision API unavailable", str(exc))
             return
-        self.report.setPlainText("AI IMAGE DESCRIPTION\n\n" + description + "\n\nAI descriptions can be inaccurate. Verify all observations manually.")
-        self.result_title.setText("AI DESCRIPTION READY")
+        self.report.setPlainText(
+            "AI IMAGE DESCRIPTION\n\n" + description
+            + "\n\nThis description was generated by an external AI service. Verify observations manually."
+        )
+        self.result_title.setText("AI description ready")
 
 
 def main():
