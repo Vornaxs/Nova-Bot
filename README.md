@@ -1,84 +1,71 @@
 # NOVA VISION
 
-**Version 1.0 — Educational chart-study website**
+**Private desktop edition — educational chart study**
 
-NOVA VISION is a small web workspace for reviewing historical, replayed or simulated chart images. It combines manually recorded observations with an optional AI image description.
+NOVA VISION is a desktop application intended to run on your own computer. It reviews manually recorded observations from historical or simulated chart images and can optionally ask a vision model to describe the image.
 
-> **Scope:** NOVA VISION does not connect to broker accounts, monitor live broker windows, execute trades, issue live trading instructions or estimate profit probabilities.
+It does not connect to brokerage accounts, monitor broker windows, execute trades, issue live trading instructions or estimate profit probabilities.
 
-## What works
+## Run on Windows
 
-- Browser-based interface with responsive chart image preview.
-- Upload PNG, JPG, JPEG, WEBP or BMP images (maximum 8 MB).
-- Record trend, Blow Zone shape, support/resistance reaction, candle context and volume context.
-- Review the selected observations using the documented rule mapping.
-- Optional AI image description through a server-configured OpenAI-compatible HTTPS endpoint.
-- The API key is entered per request, used in memory for that request and not saved by this application.
+Install Python 3.10 or newer. Then:
 
-The observations are entered by the user. The website does not automatically detect Blow Zones, trends, support/resistance or candlestick patterns.
+1. Download this repository as a ZIP and extract it.
+2. Double-click `run_nova_vision.bat`.
+3. The launcher creates a local virtual environment, installs the desktop dependencies and starts the app.
 
-## Run locally
-
-Requires Python 3.10 or newer.
+You can also run it manually in PowerShell:
 
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
-python web_app.py
+pip install -r requirements-desktop.txt
+python app.py
 ```
 
-Open `http://127.0.0.1:5000`.
+## Add your own vision API
 
-## Configure the vision provider
+The API fields are inside the application. Enter:
+- Your provider's HTTPS API base URL (for an OpenAI-compatible chat completions endpoint).
+- The exact vision model name supported by your provider.
+- Your API key.
 
-The site owner configures the trusted provider endpoint on the server. Do not let visitors choose arbitrary endpoint URLs on a public deployment.
+The key is held in the app's memory while it is open and cleared when the app closes. It is not written to disk, saved in the repository or included in Git commits. The selected chart image and key are sent to the provider when you press **Describe chart with AI**. Check your provider's privacy policy and pricing first.
 
-Create a local `.env` file from `.env.example` and set:
+Only use an endpoint you trust. This version expects an OpenAI-compatible `/chat/completions` API with image input. Not every provider or model supports this format.
 
-```env
-NOVA_VISION_API_BASE_URL=https://your-provider.example/v1
-```
+## Analysis method
 
-The endpoint must support an OpenAI-compatible `/chat/completions` route with image input. Visitors enter their own API key and model name in the page. The key is not written to disk or retained between requests. The selected image and key are sent to the configured provider when the user requests a description.
+The manual review engine records:
+- Market trend.
+- Concave or convex Blow Zone shape.
+- Support/resistance level and observed reaction.
+- Candlestick context.
+- Volume context.
 
-Use HTTPS in production. Provider pricing, terms, model support and age requirements vary. Never commit API keys or the `.env` file.
+The classifications are descriptive examples, not forecasts. The app does not automatically detect chart structures; the user records the observations. AI image descriptions can be wrong and should be checked manually.
 
-## Deploy to Render
+## Privacy
 
-The repository includes a `render.yaml` Blueprint. Use the deployment link below to import this repository into Render:
-
-[Deploy NOVA VISION on Render](https://render.com/deploy?repo=https://github.com/Vornaxs/Nova-Bot)
-
-Render will ask you to sign in, review the Blueprint and create the web service. Set `NOVA_VISION_API_BASE_URL` to a trusted HTTPS OpenAI-compatible provider endpoint when prompted. Do not paste an API key into the repository or commit it to GitHub.
-
-The public URL is assigned by Render after the deployment succeeds. The first deployment and any free-tier service availability are controlled by Render; this repository change does not itself publish the site.
+- The desktop interface runs locally on your computer.
+- Manual analysis does not require an internet connection.
+- AI image description requires an internet connection and sends the selected image to your chosen provider.
+- API credentials are not stored by the application.
+- Avoid uploading screenshots containing personal identifiers, passwords or private account information.
 
 ## Project structure
 
 ```text
-NOVA-VISION/
-├── web_app.py
-├── templates/
-│   └── index.html
-├── static/
-│   ├── app.js
-│   └── style.css
+NOVA-BOT/
+├── app.py
 ├── nova_vision/
-│   └── analyzer.py
+│   ├── analyzer.py
+│   └── vision_api.py
 ├── tests/
-├── .env.example
-└── requirements.txt
+├── requirements-desktop.txt
+└── run_nova_vision.bat
 ```
-
-## Privacy and limitations
-
-- The server does not intentionally persist uploaded images or API keys.
-- The selected image and API key are transmitted to the configured vision provider when AI description is requested.
-- Do not upload screenshots containing names, credentials, account identifiers, balances or other private information.
-- AI image descriptions may be wrong. Verify all observations manually.
-- This is an educational chart-study tool, not financial advice or a trading system.
 
 ## License
 
