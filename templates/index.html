@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202326">
+  <title>NOVA VISION — Chart Study</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div><p class="eyebrow">CHART STUDY WORKSPACE / V1.0</p><h1>NOVA VISION</h1></div>
+      <span class="status"><i></i> Educational mode</span>
+    </header>
+
+    <div class="notice">Use historical, replayed or simulated charts only. NOVA VISION does not connect to broker accounts, monitor live broker windows or execute trades.</div>
+
+    <section class="workspace">
+      <article class="panel chart-panel">
+        <div class="panel-head"><h2>Chart image</h2><span id="image-meta">No image selected</span></div>
+        <label class="dropzone" id="dropzone" for="chart-file">
+          <input id="chart-file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp">
+          <div id="empty-state"><span class="upload-mark">＋</span><strong>Choose a chart image</strong><small>PNG, JPG or WEBP · up to 8 MB</small></div>
+          <img id="chart-preview" alt="Selected chart preview" hidden>
+        </label>
+        <button class="button secondary full" id="remove-image" type="button">Remove image</button>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head"><h2>Record observations</h2><span>Manual input</span></div>
+        <div class="fields">
+          <label>Market trend<select id="trend"><option>Unclear</option><option>Uptrend</option><option>Downtrend</option></select></label>
+          <label>Blow Zone shape<select id="shape"><option>Unclear</option><option>Concave</option><option>Convex</option></select></label>
+          <label>Relevant level<select id="level"><option>None</option><option>Support</option><option>Resistance</option></select></label>
+          <label>Observed reaction<select id="reaction"><option>Not confirmed</option><option>Upward bounce observed</option><option>Downward bounce observed</option></select></label>
+          <label>Candlestick context<select id="candle"><option>None</option><option>Bullish engulfing</option><option>Bearish engulfing</option><option>Bullish pin bar</option><option>Bearish pin bar</option><option>Other / uncertain</option></select></label>
+          <label>Volume context<select id="volume"><option>Not checked</option><option>Higher than nearby bars</option><option>Lower than nearby bars</option><option>Mixed / unclear</option></select></label>
+        </div>
+        <button class="button primary full" id="review-button" type="button">Review observations</button>
+      </article>
+    </section>
+
+    <section class="panel report-panel">
+      <div class="panel-head"><h2>Study report</h2><span id="report-state">Waiting for input</span></div>
+      <h3 id="result-title">No review yet</h3>
+      <pre id="report">Your study notes will appear here.</pre>
+    </section>
+
+    <section class="panel api-panel">
+      <div class="panel-head"><h2>AI image description</h2><span>Optional · uses your API key</span></div>
+      <p class="help">The site owner must configure a trusted HTTPS OpenAI-compatible endpoint. Your key is sent only with this request and is not saved by this application.</p>
+      <div class="api-fields">
+        <label>API key<input id="api-key" type="password" autocomplete="off" placeholder="Paste your provider API key"></label>
+        <label>Vision model<input id="model" type="text" placeholder="e.g. your-vision-model"></label>
+      </div>
+      <button class="button secondary" id="describe-button" type="button">Describe uploaded chart</button>
+      <p class="privacy">Only submit images you have permission to share. Do not upload screenshots containing passwords, account details or private information.</p>
+    </section>
+
+    <footer>Observations are entered by you. The site does not automatically detect chart structures. AI descriptions can be inaccurate and are not forecasts or trade instructions.</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
