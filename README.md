@@ -1,91 +1,85 @@
 # NOVA VISION
 
-**Version 1.0 — Educational Chart Study Desktop Application**
+**Version 1.0 — Educational chart-study website**
 
-NOVA VISION is a desktop prototype for studying historical and simulated candlestick charts. It combines user-recorded observations with an optional AI vision description endpoint.
+NOVA VISION is a small web workspace for reviewing historical, replayed or simulated chart images. It combines manually recorded observations with an optional AI image description.
 
-> **Scope:** Educational use only. V1.0 does not connect to brokerage accounts, monitor live broker windows, issue live trading instructions, execute trades, or estimate a probability of profit. Use historical, replayed, or simulated chart images only.
+> **Scope:** NOVA VISION does not connect to broker accounts, monitor live broker windows, execute trades, issue live trading instructions or estimate profit probabilities.
 
-## V1.0 features
+## What works
 
-- Restrained PySide6 desktop interface with a chart preview that scales when the window is resized.
-- Import PNG, JPG, JPEG, BMP and WEBP chart images.
+- Browser-based interface with responsive chart image preview.
+- Upload PNG, JPG, JPEG, WEBP or BMP images (maximum 8 MB).
 - Record trend, Blow Zone shape, support/resistance reaction, candle context and volume context.
-- Review manually selected observations against the documented Blow Zone method.
-- Flag conflicting observations and unclear cases.
-- Optional OpenAI-compatible vision endpoint for describing an uploaded historical/demo chart.
-- Local rule-based analysis works without an API key.
+- Review the selected observations using the documented rule mapping.
+- Optional AI image description through a server-configured OpenAI-compatible HTTPS endpoint.
+- The API key is entered per request, used in memory for that request and not saved by this application.
 
-## Requirements
+The observations are entered by the user. The website does not automatically detect Blow Zones, trends, support/resistance or candlestick patterns.
 
-- Python 3.10 or newer.
-- Windows 10/11 recommended.
-- Internet only when using a configured remote vision endpoint.
+## Run locally
 
-## Run from source
+Requires Python 3.10 or newer.
 
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-python app.py
+python web_app.py
 ```
 
-## Optional vision API
+Open `http://127.0.0.1:5000`.
 
-Copy `.env.example` to `.env` and configure an OpenAI-compatible vision service you are authorised to use:
+## Configure the vision provider
+
+The site owner configures the trusted provider endpoint on the server. Do not let visitors choose arbitrary endpoint URLs on a public deployment.
+
+Create a local `.env` file from `.env.example` and set:
 
 ```env
 NOVA_VISION_API_BASE_URL=https://your-provider.example/v1
-NOVA_VISION_API_KEY=your_secret_key
-NOVA_VISION_MODEL=your-vision-model
 ```
 
-The endpoint must support `/chat/completions` with image input via a base64 data URL. Provider formats, terms, age requirements, model capabilities and pricing vary. The selected image is sent to the configured provider when you request an AI description. Never commit `.env` or share your API key.
+The endpoint must support an OpenAI-compatible `/chat/completions` route with image input. Visitors enter their own API key and model name in the page. The key is not written to disk or retained between requests. The selected image and key are sent to the configured provider when the user requests a description.
 
-## Build a Windows executable
+Use HTTPS in production. Provider pricing, terms, model support and age requirements vary. Never commit API keys or the `.env` file.
 
-```powershell
-pip install pyinstaller
-pyinstaller --noconfirm --clean --windowed --name NovaVision app.py
+## Deploy
+
+Use a Python web host that supports Flask and environment variables. Set the start command to:
+
+```bash
+gunicorn web_app:app
 ```
 
-The build will be in `dist\\NovaVision\\`. Add `--onefile` for a single-file build; startup may be slower.
+Set `NOVA_VISION_API_BASE_URL` in the host's environment settings. Do not use Flask's development server for public production hosting.
 
 ## Project structure
 
 ```text
 NOVA-VISION/
-├── app.py
+├── web_app.py
+├── templates/
+│   └── index.html
+├── static/
+│   ├── app.js
+│   └── style.css
 ├── nova_vision/
-│   ├── __init__.py
-│   ├── analyzer.py
-│   └── vision_api.py
+│   └── analyzer.py
+├── tests/
 ├── .env.example
-├── .gitignore
 └── requirements.txt
 ```
 
-## Strategy notes
+## Privacy and limitations
 
-The current educational rule mapping records:
-
-- Concave Blow Zone: bullish example in the described method.
-- Convex Blow Zone: bearish example in the described method.
-- Support with an observed upward bounce: bullish context.
-- Resistance with an observed downward bounce: bearish context.
-- Mixed observations: conflicting evidence; review rather than force a classification.
-
-These are user-entered observations. The app does not automatically detect Blow Zones, support/resistance, trends or candlestick patterns. The selected options are not verified measurements or forecasts.
-
-## Security and privacy
-
-- API keys belong in a local `.env` file, never in source control.
-- Remote AI analysis sends the selected image to the configured provider.
-- Do not upload screenshots containing names, account identifiers, balances, credentials or other private information.
-- This application has no broker integration or order-placement functionality.
+- The server does not intentionally persist uploaded images or API keys.
+- The selected image and API key are transmitted to the configured vision provider when AI description is requested.
+- Do not upload screenshots containing names, credentials, account identifiers, balances or other private information.
+- AI image descriptions may be wrong. Verify all observations manually.
+- This is an educational chart-study tool, not financial advice or a trading system.
 
 ## License
 
-MIT License. See `LICENSE` if one is added to this repository.
+MIT License. See `LICENSE`.
